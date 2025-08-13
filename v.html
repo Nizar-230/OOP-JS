@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        // Buat class 'Car' dengan:
+// - constructor menerima brand dan year
+// - properti: brand, year, isOn (default false)
+// - method start() mengubah isOn jadi true
+// - method stop() mengubah isOn jadi false
+// - method status() mengembalikan "[brand] from [year] is [on/off]"
+
+class Car {
+  constructor(brand, year) {
+    this.brand = brand;
+    this.year = year;
+    this.isOn = false;
+  }
+
+  start() {
+    this.isOn = true;
+  }
+
+  stop() {
+    this.isOn = false;
+  }
+
+  status() {
+    return `${this.brand} from ${this.year} is ${this.isOn ? 'on' : 'off'}`;
+  }
+}
+
+// Contoh penggunaan
+const myCar = new Car('Toyota', 2020);
+console.log(myCar.status());  // Toyota from 2020 is off
+myCar.start();
+console.log(myCar.status());  // Toyota from 2020 is on
+myCar.stop();
+console.log(myCar.status());  // Toyota from 2020 is off
+    </script>
+
+</body>
+</html>
+
+
+
+
+
+const myCollection = new MovieCollection("Film favorit");
+        myCollection.addMovie("inception", 2010, 8.8);
+        myCollection.addMovie("The Dark Knight", 2008, 9.1);
+        myCollection.addMovie("insterstella", 2014, 8.6);
+        myCollection.addMovie("Red dead Redeamtions", 2015, 9.3);
+        console.log(myCollection.getAverageRating())
+        console.log(myCollection.getTopRatedMovie())
+        console.log(myCollection.movies)

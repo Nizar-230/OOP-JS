@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan OOP</title>
+</head>
+
+<body>
+    <script>
+        class Student {
+            constructor(name) {
+                this.name = name;
+                this.grades = [];
+            }
+
+            addGrade(subject, grade) {
+                this.grades.push({ subject, grade });
+            }
+
+            getAverageGrade() {
+                if (this.grades.length == 0) {
+                    return 0;
+                }
+
+                let sum = 0;
+                for (const gradeObj of this.grades) {
+                    sum += gradeObj.grade
+                }
+
+                return sum / this.grades.length
+            }
+
+            getBestSubject() {
+                if (this.grades == 0) {
+                    return null
+                }
+
+                let bestSubject = null;
+                let highhestGrade = -infinity;
+
+                for (const gradeObj of this.grades) {
+                    if (gradeObj.grade > highhestGrade) {
+                        highhestGrade = gradeObj.grade;
+                        bestSubject = gradeObj.subject;
+                    }
+                }
+                return bestSubject;
+
+            }
+        }
+
+        const student = new Student("Budi");
+        student.addGrade("Math", 90);
+        student.addGrade("Fisika", 50);
+
+        console.log(student.getAverageGrade())
+
+        class MovieCollection {
+            constructor(name) {
+                this.name = name;
+                this.movies = [];
+            }
+
+            addMovie(title, year, rating) {
+                this.movies.push({ title, year, rating });
+            }
+
+            removeMovies(title) {
+                this.movies = this.movies.filter(movie => movie.title !== title)
+            }
+
+            getAverageRating() {
+                if (this.movies.length === 0) {
+                    return 0
+                }
+                const sum = this.movies.reduce((total, movie) => total + movie.rating, 0);
+                const total = sum / this.movies.length;
+                return total
+            }
+
+            getMoviesByYear(year) {
+                const inspect = this.movies.filter(search => search.year == year);
+                return inspect
+            }
+
+            getTopRatedMovie() {
+                if (this.movies.length === 0) {
+                    return null;
+                }
+
+                const rated = this.movies.sort((a, b) => b.rating - a.rating);
+                return rated[0]
+            }
+        }
+
+        const myCollection = new MovieCollection("Film favorit");
+        myCollection.addMovie("inception", 2010, 8.8);
+        myCollection.addMovie("The Dark Knight", 2008, 9.1);
+        myCollection.addMovie("insterstella", 2014, 8.6);
+        myCollection.addMovie("Red dead Redeamtions", 2015, 9.3);
+        console.log(myCollection.getAverageRating())
+        console.log(myCollection.getTopRatedMovie())
+        console.log(myCollection.movies)
+
+        class InventorySystem {
+            constructor() {
+                this.item = [];
+            }
+
+            addItem(id, name, quantity, price) {
+                let add = this.item.push({ id, name, quantity, price });
+                return add
+            }
+
+            removeItem(id) {
+                let remov = this.item.filter(item => item.id !== id);
+                return remov
+            }
+
+            updateQuantity(id, newQuantity) {
+                const update = this.item.find(id => item.id === id);
+                if (update) {
+                    item.quantity = newQuantity;
+                } else {
+                    console.log("Produk yang anda cari tidak ada")
+                }
+            }
+
+            findItem(id) {
+                let search = this.item.find(id => item.id === id);
+                return search
+            }
+
+            getTotalInventory() {
+                if (this.item.length == 0) {
+                    return 0
+                }
+
+                let hitung = this.item.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+                let total = hitung + this.item.length;
+                return total
+            }
+
+            getLowStockItems(threshold) {
+                let lowStock = this.item.filter(item => item.quantity < threshold);
+                return lowStock;
+            }
+        }
+
+        const inventory = new InventorySystem();
+        inventory.addItem(1, "Laptop", 5, 800);
+        inventory.addItem(2, "Mouse", 50, 20);
+        inventory.addItem(3, "Keyboard", 30, 50);
+        console.log(inventory.item);
+        console.log(inventory.getTotalInventory());
+        console.log(inventory.getLowStockItems(35));
+
+        class Playlist {
+            constructor(playlist) {
+                this.playlist = playlist;
+                this.songs = [];
+            }
+
+            addSong(title, artist, duration) {
+                this.songs.push({ title, artist, duration });
+            }
+
+            removeSong(title) {
+                this.songs = this.songs.filter(songs => songs.title !== title);
+            }
+
+            getTotalDuration() {
+                const count = this.songs.reduce((total, songs) => total + songs.duration, 0);
+                return count;
+            }
+
+            shuffle() {
+                for (let i = this.songs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.songs[i], this.songs[j]] = [this.songs[j], this.songs[i]]
+                }
+            }
+
+            getSongsByArtist(artist) {
+                return this.songs.filter(songs => songs.artist.toLowerCase() === artist.toLowerCase());
+
+            }
+
+            getPlayListInfo() {
+                return {
+                    nama: this.playlist,
+                    jumlah: this.songs.length,
+                    totalDurasi: this.songs.reduce((total, song) => total + song.duration, 0)
+                }
+
+            }
+        }
+
+        const playlist = new Playlist("Coding Mix");
+        playlist.addSong("JavaScript", "Dev Singer", 100);
+        playlist.addSong("Python", "Still Bilder", 130);
+        playlist.addSong("Golang", "Jovatan", 400);
+        playlist.addSong("Rust", "MexMask", 160);
+
+        const hasil = playlist.getSongsByArtist("Jovatan");
+        console.log("Lagu dari Jovatan:", hasil);
+
+
+        console.log("Info playlist:", playlist.getPlayListInfo());
+
+    </script>
+</body>
+
+</html>

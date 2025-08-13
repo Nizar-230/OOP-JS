@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Perbankan OOP JavaScript</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .bank-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        input, select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .hidden {
+            display: none;
+        }
+        .account-info {
+            background-color: #e9f7ef;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .transaction {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <div class="bank-container">
+        <h1>Sistem Perbankan OOP</h1>
+        
+        <div id="auth-section" class="section">
+            <h2>Autentikasi</h2>
+            <div>
+                <input id="login-email" type="email" placeholder="Email">
+                <input id="login-password" type="password" placeholder="Password">
+                <button id="login-btn">Login</button>
+                <button id="show-register">Daftar Nasabah Baru</button>
+            </div>
+            
+            <div id="register-form" class="hidden">
+                <h3>Pendaftaran Nasabah Baru</h3>
+                <input id="reg-name" type="text" placeholder="Nama Lengkap">
+                <input id="reg-email" type="email" placeholder="Email">
+                <input id="reg-password" type="password" placeholder="Password">
+                <input id="reg-address" type="text" placeholder="Alamat">
+                <input id="reg-phone" type="text" placeholder="Nomor Telepon">
+                <select id="reg-account-type">
+                    <option value="personal">Personal</option>
+                    <option value="business">Bisnis</option>
+                </select>
+                <button id="register-btn">Daftar</button>
+                <button id="cancel-register">Batal</button>
+            </div>
+        </div>
+        
+        <div id="banking-section" class="section hidden">
+            <h2>Operasi Perbankan</h2>
+            <div class="account-info">
+                <h3 id="account-name"></h3>
+                <p>Saldo: <span id="account-balance"></span></p>
+                <p>Nomor Rekening: <span id="account-number"></span></p>
+                <p>Tipe Akun: <span id="account-type"></span></p>
+                <button id="logout-btn">Logout</button>
+            </div>
+            
+            <div class="section">
+                <h3>Transaksi</h3>
+                <button id="show-deposit">Setoran</button>
+                <button id="show-withdraw">Penarikan</button>
+                <button id="show-transfer">Transfer</button>
+                <button id="show-loan">Ajukan Pinjaman</button>
+                
+                <div id="deposit-form" class="hidden">
+                    <h4>Setoran Tunai</h4>
+                    <input id="deposit-amount" type="number" placeholder="Jumlah">
+                    <button id="submit-deposit">Submit</button>
+                    <button class="cancel-form">Batal</button>
+                </div>
+                
+                <div id="withdraw-form" class="hidden">
+                    <h4>Penarikan Tunai</h4>
+                    <input id="withdraw-amount" type="number" placeholder="Jumlah">
+                    <button id="submit-withdraw">Submit</button>
+                    <button class="cancel-form">Batal</button>
+                </div>
+                
+                <div id="transfer-form" class="hidden">
+                    <h4>Transfer</h4>
+                    <input id="transfer-account" type="text" placeholder="Nomor Rekening Tujuan">
+                    <input id="transfer-amount" type="number" placeholder="Jumlah">
+                    <button id="submit-transfer">Submit</button>
+                    <button class="cancel-form">Batal</button>
+                </div>
+                
+                <div id="loan-form" class="hidden">
+                    <h4>Pinjaman</h4>
+                    <input id="loan-amount" type="number" placeholder="Jumlah Pinjaman">
+                    <input id="loan-duration" type="number" placeholder="Durasi (bulan)">
+                    <button id="submit-loan">Ajukan</button>
+                    <button class="cancel-form">Batal</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>Riwayat Transaksi</h3>
+                <div id="transaction-history"></div>
+            </div>
+            
+            <div class="section">
+                <h3>Pinjaman</h3>
+                <div id="loan-info"></div>
+            </div>
+        </div>
+        
+        <div id="message" class="hidden"></div>
+    </div>
+
+    <script>
+        // Kelas dasar untuk representasi Tanggal
+        class BankDate {
+            constructor() {
+                this.date = new Date();
+            }
+            
+            toString() {
+                return this.date.toLocaleString();
+            }
+            
+            toDateString() {
+                return this.date.toLocaleDateString();
+            }
+        }
+
+        // Kelas untuk menangani semua transaksi keuangan
+        class Transaction {
+            static TRANSACTION_TYPES = {
+                DEPOSIT: 'DEPOSIT',
+                WITHDRAWAL: 'WITHDRAWAL',
+                TRANSFER_OUT: 'TRANSFER_OUT',
+                TRANSFER_IN: 'TRANSFER_IN',
+                LOAN: 'LOAN',
+                LOAN_PAYMENT: 'LOAN_PAYMENT'
+            };
+            
+            constructor(type, amount, description = '', relatedAccount = null) {
+                this.type = type;
+                this.amount = amount;
+                this.description = description;
+                this.timestamp = new BankDate();
+                this.relatedAccount = relatedAccount;
+                this.id = Math.random().toString(36).substr(2, 9);
+            }
+            
+            getDetails() {
+                return {
+                    id: this.id,
+                    type: this.type,
+                    amount: this.amount,
+                    description: this.description,
+                    timestamp: this.timestamp.toString(),
+                    relatedAccount: this.relatedAccount
+                };
+            }
+        }
+
+        // Kelas untuk menangani pinjaman
+        class Loan {
+            constructor(amount, durationMonths, interestRate) {
+                this.amount = amount;
+                this.remainingAmount = amount;
+                this.durationMonths = durationMonths;
+                this.interestRate = interestRate;
+                this.startDate = new BankDate();
+                this.payments = [];
+                this.isApproved = false;
+                this.id = Math.random().toString(36).substr(2, 9);
+            }
+            
+            approve() {
+                this.isApproved = true;
+                return this;
+            }
+            
+            makePayment(amount) {
+                if (amount <= 0) return false;
+                
+                this.payments.push({
+                    amount,
+                    date: new BankDate()
+                });
+                
+                this.remainingAmount = Math.max(0, this.remainingAmount - amount);
+                return true;
+            }
+            
+            getMonthlyPayment() {
+                const monthlyInterest = this.interestRate / 12 / 100;
+                const numerator = monthlyInterest * Math.pow(1 + monthlyInterest, this.durationMonths);
+                const denominator = Math.pow(1 + monthlyInterest, this.durationMonths) - 1;
+                return this.amount * (numerator / denominator);
+            }
+            
+            getDetails() {
+                return {
+                    id: this.id,
+                    amount: this.amount,
+                    remainingAmount: this.remainingAmount,
+                    durationMonths: this.durationMonths,
+                    interestRate: this.interestRate,
+                    monthlyPayment: this.getMonthlyPayment(),
+                    startDate: this.startDate.toString(),
+                    isApproved: this.isApproved,
+                    payments: this.payments
+                };
+            }
+        }
+
+        // Kelas untuk representasi Akun Bank
+        class BankAccount {
+            static ACCOUNT_TYPES = {
+                PERSONAL: 'personal',
+                BUSINESS: 'business'
+            };
+            
+            constructor(accountHolder, accountType, initialBalance = 0) {
+                this.accountHolder = accountHolder;
+                this.accountType = accountType;
+                this.balance = initialBalance;
+                this.accountNumber = this.generateAccountNumber();
+                this.transactions = [];
+                this.loans = [];
+                this.overdraftLimit = accountType === BankAccount.ACCOUNT_TYPES.BUSINESS ? 5000 : 1000;
+                this.interestRate = accountType === BankAccount.ACCOUNT_TYPES.BUSINESS ? 0.5 : 1.0;
+            }
+            
+            generateAccountNumber() {
+                return 'AC' + Math.random().toString().substr(2, 8);
+            }
+            
+            deposit(amount, description = '') {
+                if (amount <= 0) return false;
+                
+                this.balance += amount;
+                const transaction = new Transaction(
+                    Transaction.TRANSACTION_TYPES.DEPOSIT, 
+                    amount, 
+                    description
+                );
+                this.transactions.push(transaction);
+                return transaction.getDetails();
+            }
+            
+            withdraw(amount, description = '') {
+                if (amount <= 0) return false;
+                if (this.balance - amount < -this.overdraftLimit) return false;
+                
+                this.balance -= amount;
+                const transaction = new Transaction(
+                    Transaction.TRANSACTION_TYPES.WITHDRAWAL, 
+                    amount, 
+                    description
+                );
+                this.transactions.push(transaction);
+                return transaction.getDetails();
+            }
+            
+            transfer(amount, recipientAccount, description = '') {
+                if (amount <= 0) return false;
+                if (this.balance - amount < -this.overdraftLimit) return false;
+                
+                this.balance -= amount;
+                recipientAccount.balance += amount;
+                
+                // Transaksi untuk pengirim
+                const outgoingTransaction = new Transaction(
+                    Transaction.TRANSACTION_TYPES.TRANSFER_OUT, 
+                    amount, 
+                    description,
+                    recipientAccount.accountNumber
+                );
+                this.transactions.push(outgoingTransaction);
+                
+                // Transaksi untuk penerima
+                const incomingTransaction = new Transaction(
+                    Transaction.TRANSACTION_TYPES.TRANSFER_IN, 
+                    amount, 
+                    description,
+                    this.accountNumber
+                );
+                recipientAccount.transactions.push(incomingTransaction);
+                
+                return {
+                    outgoing: outgoingTransaction.getDetails(),
+                    incoming: incomingTransaction.getDetails()
+                };
+            }
+            
+            applyForLoan(amount, durationMonths) {
+                const loan = new Loan(
+                    amount, 
+                    durationMonths, 
+                    this.accountType === BankAccount.ACCOUNT_TYPES.BUSINESS ? 8 : 12
+                );
+                this.loans.push(loan);
+                return loan;
+            }
+            
+            approveLoan(loanId) {
+                const loan = this.loans.find(l => l.id === loanId);
+                if (!loan) return false;
+                
+                loan.approve();
+                this.deposit(loan.amount, `Pinjaman disetujui #${loanId}`);
+                return true;
+            }
+            
+            payLoan(loanId, amount) {
+                const loan = this.loans.find(l => l.id === loanId);
+                if (!loan || !loan.isApproved) return false;
+                
+                if (this.withdraw(amount, `Pembayaran pinjaman #${loanId}`)) {
+                    return loan.makePayment(amount);
+                }
+                return false;
+            }
+            
+            getAccountInfo() {
+                return {
+                    accountHolder: this.accountHolder,
+                    accountNumber: this.accountNumber,
+                    accountType: this.accountType,
+                    balance: this.balance,
+                    overdraftLimit: this.overdraftLimit,
+                    interestRate: this.interestRate
+                };
+            }
+            
+            getTransactionHistory() {
+                return this.transactions.map(t => t.getDetails());
+            }
+            
+            getActiveLoans() {
+                return this.loans
+                    .filter(loan => loan.isApproved && loan.remainingAmount > 0)
+                    .map(loan => loan.getDetails());
+            }
+        }
+
+        // Kelas untuk representasi Nasabah
+        class Customer {
+            constructor(name, email, password, address, phone) {
+                this.name = name;
+                this.email = email;
+                this.password = password; // Dalam aplikasi nyata, password harus di-hash
+                this.address = address;
+                this.phone = phone;
+                this.accounts = [];
+            }
+            
+            openAccount(accountType, initialBalance = 0) {
+                const account = new BankAccount(this.name, accountType, initialBalance);
+                this.accounts.push(account);
+                return account;
+            }
+            
+            authenticate(password) {
+                return this.password === password;
+            }
+            
+            getCustomerInfo() {
+                return {
+                    name: this.name,
+                    email: this.email,
+                    address: this.address,
+                    phone: this.phone,
+                    accounts: this.accounts.map(a => a.getAccountInfo())
+                };
+            }
+        }
+
+        // Kelas utama untuk Sistem Perbankan
+        class BankingSystem {
+            constructor() {
+                this.customers = [];
+                this.currentCustomer = null;
+                this.currentAccount = null;
+            }
+            
+            registerCustomer(name, email, password, address, phone) {
+                if (this.customers.some(c => c.email === email)) {
+                    return false;
+                }
+                
+                const customer = new Customer(name, email, password, address, phone);
+                this.customers.push(customer);
+                return customer;
+            }
+            
+            login(email, password) {
+                const customer = this.customers.find(c => c.email === email);
+                if (!customer || !customer.authenticate(password)) {
+                    return false;
+                }
+                
+                this.currentCustomer = customer;
+                // Pilih akun pertama sebagai default
+                this.currentAccount = customer.accounts.length > 0 ? customer.accounts[0] : null;
+                return true;
+            }
+            
+            logout() {
+                this.currentCustomer = null;
+                this.currentAccount = null;
+            }
+            
+            createAccount(accountType, initialBalance = 0) {
+                if (!this.currentCustomer) return false;
+                
+                const account = this.currentCustomer.openAccount(accountType, initialBalance);
+                if (!this.currentAccount) {
+                    this.currentAccount = account;
+                }
+                return account;
+            }
+            
+            getCurrentAccount() {
+                return this.currentAccount;
+            }
+            
+            findAccountByNumber(accountNumber) {
+                for (const customer of this.customers) {
+                    for (const account of customer.accounts) {
+                        if (account.accountNumber === accountNumber) {
+                            return account;
+                        }
+                    }
+                }
+                return null;
+            }
+        }
+
+        // Implementasi UI dan interaksi dengan sistem perbankan
+        document.addEventListener('DOMContentLoaded', () => {
+            const bankSystem = new BankingSystem();
+            
+            // Contoh data untuk testing
+            const sampleCustomer = bankSystem.registerCustomer(
+                'John Doe', 
+                'john@example.com', 
+                'password123', 
+                '123 Main St', 
+                '555-1234'
+            );
+            sampleCustomer.openAccount(BankAccount.ACCOUNT_TYPES.PERSONAL, 1000);
+            
+            const businessCustomer = bankSystem.registerCustomer(
+                'Jane Smith', 
+                'jane@example.com', 
+                'password123', 
+                '456 Business Ave', 
+                '555-5678'
+            );
+            businessCustomer.openAccount(BankAccount.ACCOUNT_TYPES.BUSINESS, 5000);
+            
+            // Elemen UI
+            const authSection = document.getElementById('auth-section');
+            const bankingSection = document.getElementById('banking-section');
+            const registerForm = document.getElementById('register-form');
+            const messageDiv = document.getElementById('message');
+            
+            // Fungsi untuk menampilkan pesan
+            function showMessage(text, isError = false) {
+                messageDiv.textContent = text;
+                messageDiv.className = isError ? 'error' : 'success';
+                messageDiv.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    messageDiv.classList.add('hidden');
+                }, 3000);
+            }
+            
+            // Fungsi untuk memperbarui tampilan akun
+            function updateAccountUI() {
+                const account = bankSystem.getCurrentAccount();
+                if (!account) return;
+                
+                const accountInfo = account.getAccountInfo();
+                document.getElementById('account-name').textContent = accountInfo.accountHolder;
+                document.getElementById('account-balance').textContent = `$${accountInfo.balance.toFixed(2)}`;
+                document.getElementById('account-number').textContent = accountInfo.accountNumber;
+                document.getElementById('account-type').textContent = accountInfo.accountType;
+                
+                // Update transaction history
+                const transactionHistory = document.getElementById('transaction-history');
+                transactionHistory.innerHTML = '';
+                
+                const transactions = account.getTransactionHistory().slice().reverse();
+                transactions.forEach(trans => {
+                    const transDiv = document.createElement('div');
+                    transDiv.className = 'transaction';
+                    
+                    let typeText = '';
+                    switch(trans.type) {
+                        case Transaction.TRANSACTION_TYPES.DEPOSIT:
+                            typeText = 'Setoran';
+                            break;
+                        case Transaction.TRANSACTION_TYPES.WITHDRAWAL:
+                            typeText = 'Penarikan';
+                            break;
+                        case Transaction.TRANSACTION_TYPES.TRANSFER_OUT:
+                            typeText = 'Transfer Keluar';
+                            break;
+                        case Transaction.TRANSACTION_TYPES.TRANSFER_IN:
+                            typeText = 'Transfer Masuk';
+                            break;
+                        case Transaction.TRANSACTION_TYPES.LOAN:
+                            typeText = 'Pinjaman';
+                            break;
+                        case Transaction.TRANSACTION_TYPES.LOAN_PAYMENT:
+                            typeText = 'Pembayaran Pinjaman';
+                            break;
+                    }
+                    
+                    transDiv.innerHTML = `
+                        <strong>${typeText}</strong>: $${trans.amount.toFixed(2)}
+                        <br>${trans.description}
+                        <br><small>${trans.timestamp}</small>
+                        ${trans.relatedAccount ? `<br>Rekening terkait: ${trans.relatedAccount}` : ''}
+                    `;
+                    transactionHistory.appendChild(transDiv);
+                });
+                
+                // Update loan info
+                const loanInfo = document.getElementById('loan-info');
+                loanInfo.innerHTML = '';
+                
+                const loans = account.getActiveLoans();
+                if (loans.length === 0) {
+                    loanInfo.innerHTML = '<p>Tidak ada pinjaman aktif</p>';
+                } else {
+                    loans.forEach(loan => {
+                        const loanDiv = document.createElement('div');
+                        loanDiv.className = 'transaction';
+                        loanDiv.innerHTML = `
+                            <strong>Pinjaman #${loan.id.substr(0, 6)}</strong>
+                            <br>Jumlah: $${loan.amount.toFixed(2)}
+                            <br>Sisa: $${loan.remainingAmount.toFixed(2)}
+                            <br>Angsuran/bulan: $${loan.monthlyPayment.toFixed(2)}
+                            <br>Durasi: ${loan.durationMonths} bulan
+                            <br>Bunga: ${loan.interestRate}%
+                            <br><small>Mulai: ${loan.startDate}</small>
+                            <br><button onclick="payLoan('${loan.id}')">Bayar</button>
+                        `;
+                        loanInfo.appendChild(loanDiv);
+                    });
+                }
+            }
+            
+            // Event listeners
+            document.getElementById('login-btn').addEventListener('click', () => {
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                if (bankSystem.login(email, password)) {
+                    authSection.classList.add('hidden');
+                    bankingSection.classList.remove('hidden');
+                    updateAccountUI();
+                    showMessage('Login berhasil!');
+                } else {
+                    showMessage('Email atau password salah', true);
+                }
+            });
+            
+            document.getElementById('show-register').addEventListener('click', () => {
+                registerForm.classList.remove('hidden');
+            });
+            
+            document.getElementById('cancel-register').addEventListener('click', () => {
+                registerForm.classList.add('hidden');
+            });
+            
+            document.getElementById('register-btn').addEventListener('click', () => {
+                const name = document.getElementById('reg-name').value;
+                const email = document.getElementById('reg-email').value;
+                const password = document.getElementById('reg-password').value;
+                const address = document.getElementById('reg-address').value;
+                const phone = document.getElementById('reg-phone').value;
+                const accountType = document.getElementById('reg-account-type').value;
+                
+                if (!name || !email || !password) {
+                    showMessage('Nama, email, dan password wajib diisi', true);
+                    return;
+                }
+                
+                const customer = bankSystem.registerCustomer(name, email, password, address, phone);
+                if (customer) {
+                    customer.openAccount(accountType, 0);
+                    registerForm.classList.add('hidden');
+                    showMessage('Pendaftaran berhasil! Silakan login.');
+                } else {
+                    showMessage('Email sudah terdaftar', true);
+                }
+            });
+            
+            document.getElementById('logout-btn').addEventListener('click', () => {
+                bankSystem.logout();
+                bankingSection.classList.add('hidden');
+                authSection.classList.remove('hidden');
+                showMessage('Anda telah logout');
+            });
+            
+            // Form toggles
+            document.getElementById('show-deposit').addEventListener('click', () => {
+                document.getElementById('deposit-form').classList.remove('hidden');
+            });
+            
+            document.getElementById('show-withdraw').addEventListener('click', () => {
+                document.getElementById('withdraw-form').classList.remove('hidden');
+            });
+            
+            document.getElementById('show-transfer').addEventListener('click', () => {
+                document.getElementById('transfer-form').classList.remove('hidden');
+            });
+            
+            document.getElementById('show-loan').addEventListener('click', () => {
+                document.getElementById('loan-form').classList.remove('hidden');
+            });
+            
+            // Cancel buttons
+            document.querySelectorAll('.cancel-form').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    this.closest('.hidden').classList.add('hidden');
+                });
+            });
+            
+            // Transaction submissions
+            document.getElementById('submit-deposit').addEventListener('click', () => {
+                const amount = parseFloat(document.getElementById('deposit-amount').value);
+                const account = bankSystem.getCurrentAccount();
+                
+                if (isNaN(amount)) {
+                    showMessage('Masukkan jumlah yang valid', true);
+                    return;
+                }
+                
+                if (account.deposit(amount, 'Setoran tunai')) {
+                    document.getElementById('deposit-form').classList.add('hidden');
+                    document.getElementById('deposit-amount').value = '';
+                    updateAccountUI();
+                    showMessage(`Setoran berhasil: $${amount.toFixed(2)}`);
+                } else {
+                    showMessage('Setoran gagal', true);
+                }
+            });
+            
+            document.getElementById('submit-withdraw').addEventListener('click', () => {
+                const amount = parseFloat(document.getElementById('withdraw-amount').value);
+                const account = bankSystem.getCurrentAccount();
+                
+                if (isNaN(amount)) {
+                    showMessage('Masukkan jumlah yang valid', true);
+                    return;
+                }
+                
+                if (account.withdraw(amount, 'Penarikan tunai')) {
+                    document.getElementById('withdraw-form').classList.add('hidden');
+                    document.getElementById('withdraw-amount').value = '';
+                    updateAccountUI();
+                    showMessage(`Penarikan berhasil: $${amount.toFixed(2)}`);
+                } else {
+                    showMessage('Penarikan gagal. Saldo tidak mencukupi atau melebihi overdraft limit.', true);
+                }
+            });
+            
+            document.getElementById('submit-transfer').addEventListener('click', () => {
+                const amount = parseFloat(document.getElementById('transfer-amount').value);
+                const targetAccountNumber = document.getElementById('transfer-account').value;
+                const account = bankSystem.getCurrentAccount();
+                
+                if (isNaN(amount)) {
+                    showMessage('Masukkan jumlah yang valid', true);
+                    return;
+                }
+                
+                const targetAccount = bankSystem.findAccountByNumber(targetAccountNumber);
+                if (!targetAccount) {
+                    showMessage('Rekening tujuan tidak ditemukan', true);
+                    return;
+                }
+                
+                if (account.transfer(amount, targetAccount, `Transfer ke ${targetAccountNumber}`)) {
+                    document.getElementById('transfer-form').classList.add('hidden');
+                    document.getElementById('transfer-amount').value = '';
+                    document.getElementById('transfer-account').value = '';
+                    updateAccountUI();
+                    showMessage(`Transfer berhasil: $${amount.toFixed(2)} ke ${targetAccountNumber}`);
+                } else {
+                    showMessage('Transfer gagal. Saldo tidak mencukupi atau melebihi overdraft limit.', true);
+                }
+            });
+            
+            document.getElementById('submit-loan').addEventListener('click', () => {
+                const amount = parseFloat(document.getElementById('loan-amount').value);
+                const duration = parseInt(document.getElementById('loan-duration').value);
+                const account = bankSystem.getCurrentAccount();
+                
+                if (isNaN(amount)) {
+                    showMessage('Masukkan jumlah yang valid', true);
+                    return;
+                }
+                
+                if (isNaN(duration)) {
+                    showMessage('Masukkan durasi yang valid', true);
+                    return;
+                }
+                
+                const loan = account.applyForLoan(amount, duration);
+                account.approveLoan(loan.id);
+                
+                document.getElementById('loan-form').classList.add('hidden');
+                document.getElementById('loan-amount').value = '';
+                document.getElementById('loan-duration').value = '';
+                updateAccountUI();
+                showMessage(`Pinjaman disetujui: $${amount.toFixed(2)} untuk ${duration} bulan`);
+            });
+            
+            // Fungsi global untuk pembayaran pinjaman
+            window.payLoan = function(loanId) {
+                const amount = parseFloat(prompt('Masukkan jumlah pembayaran:'));
+                if (isNaN(amount)) {
+                    showMessage('Masukkan jumlah yang valid', true);
+                    return;
+                }
+                
+                const account = bankSystem.getCurrentAccount();
+                if (account.payLoan(loanId, amount)) {
+                    updateAccountUI();
+                    showMessage(`Pembayaran pinjaman berhasil: $${amount.toFixed(2)}`);
+                } else {
+                    showMessage('Pembayaran gagal. Saldo tidak mencukupi atau pinjaman tidak valid.', true);
+                }
+            };
+        });
+    </script>
+</body>
+</html>

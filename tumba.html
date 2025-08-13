@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        class Playlist {
+    constructor(playlist) {
+        this.playlist = playlist;
+        this.songs = [];
+    }
+
+    addSong(title, artist, duration) {
+        this.songs.push({ title, artist, duration });
+    }
+
+    removeSong(title) {
+        this.songs = this.songs.filter(song => song.title !== title);
+    }
+
+    getTotalDuration() {
+        return this.songs.reduce((total, song) => total + song.duration, 0);
+    }
+
+    shuffle() {
+        for (let i = this.songs.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [this.songs[i], this.songs[j]] = [this.songs[j], this.songs[i]];
+        }
+    }
+
+    getSongsByArtist(artist) {
+        return this.songs.filter(song => song.artist.toLowerCase() === artist.toLowerCase());
+    }
+
+    getPlayListInfo() {
+        return {
+            nama: this.playlist,
+            jumlah: this.songs.length,
+            totalDurasi: this.getTotalDuration()
+        };
+    }
+}
+
+
+const playlist = new Playlist("Codding Mix");
+        playlist.addSong("JavaScript", "Dev singer", 100);
+        playlist.addSong("Pytohn", "Still bilder", 130);
+        playlist.addSong("Golang", "Jovatan", 400);
+        playlist.addSong("Rust", "MexMask", 160);
+        playlist.removeSong("Golang")
+        console.log(playlist.getPlayListInfo())
+        console.log(playlist.getPlayListInfo())
+        console.log(playlist.getTotalDuration())
+        const chanel = playlist.getSongsByArtist("Jovatan")
+        console.log(chanel)
+    </script>
+</body>
+</html>

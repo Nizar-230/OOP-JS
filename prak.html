@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=, initial-scale=1.0">
+    <title>Train Object JS</title>
+</head>
+
+<body>
+    <script>
+        class Car {
+            constructor(brand, years) {
+                this.brand = brand;
+                this.years = years;
+                this.isOn = false;
+            }
+
+            start() {
+                this.isOn = true;
+            }
+
+            stop() {
+                this.isOn = false;
+            }
+
+            status() {
+                return `${this.brand} from ${this.years} is ${this.isOn ? "on" : "off"}`;
+            }
+
+        }
+
+        const myCar = new Car("BMW XI", 2024);
+        myCar.stop();
+        console.log(myCar.status());
+
+        class MathHelper {
+            static add(a, b) {
+                return a + b;
+            }
+
+            static multi(a, b) {
+                return a * b;
+            }
+        }
+
+        console.log(MathHelper.add(5, 2));
+        console.log(MathHelper.multi(5, 2))
+
+        class Animal {
+            constructor(name) {
+                this.name = name;
+            }
+
+            speak() {
+                return `${this.name} make a noise`;
+            }
+        }
+
+        class Dog extends Animal {
+               speak() {
+                return `${this.name} breaks`;
+               } 
+        }
+
+        const animal = new Animal("Generic");
+        const dog = new Dog("Rex");
+
+        console.log(animal.speak());
+        console.log(dog.speak());
+
+
+    </script>
+</body>
+
+</html

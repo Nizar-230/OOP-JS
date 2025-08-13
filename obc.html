@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        class BankAccount {
+            constructor(accountNumber, initialBalance) {
+                this.accountNumber = accountNumber;  // Simpan nomor rekening
+                this.balance = initialBalance;      // Simpan saldo awal
+            }
+
+            // Method untuk menyetor uang
+            deposit(amount) {
+                this.balance = this.balance + amount;
+                console.log(`Setor ${amount}. Saldo sekarang: ${this.balance}`);
+            }
+
+            // Method untuk menarik uang
+            withdraw(amount) {
+                if (amount > this.balance) {
+                    console.log("Maaf, saldo tidak cukup");
+                } else {
+                    this.balance = this.balance - amount;
+                    console.log(`Tarik ${amount}. Saldo sekarang: ${this.balance}`);
+                }
+            }
+
+            // Method untuk cek saldo
+            checkBalance() {
+                console.log(`Saldo Anda: ${this.balance}`);
+            }
+        }
+        // 1. Buat akun baru dengan saldo 1000
+        let akunSaya = new BankAccount("12345", 1000);
+
+        // 2. Cek saldo
+        akunSaya.checkBalance(); // Output: Saldo Anda: 1000
+
+        // 3. Setor uang 500
+        akunSaya.deposit(500);   // Output: Setor 500. Saldo sekarang: 1500
+
+        // 4. Tarik uang 200
+        akunSaya.withdraw(200);  // Output: Tarik 200. Saldo sekarang: 1300
+
+        // 5. Coba tarik lebih dari saldo
+        akunSaya.withdraw(2000); // Output: Maaf, saldo tidak cukup
+    </script>
+</body>
+
+</html>

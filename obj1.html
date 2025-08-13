@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        class BankAccount {
+            constructor(accountNumber, initialBalance = 0) {
+                this.accountNumber = accountNumber;
+                this.balance = initialBalance;
+                this.transactions = []; // Bonus: untuk menyimpan riwayat transaksi
+            }  
+
+            deposit(amount) {
+                if (amount <= 0) {
+                    console.log("Jumlah deposit harus lebih dari 0");
+                    return;
+                }
+                this.balance += amount;
+                this.transactions.push({
+                    type: "deposit", amount,
+                    date: new Date().toISOString()
+                });
+                console.log(`Deposit berhasil. Saldo baru: ${this.balance}`);
+            }
+
+            withdraw(amount) {
+                if (amount <= 0) {
+                    console.log("Jumlah penarikan harus lebih dari 0");
+                    return;
+                }
+                if (amount > this.balance) {
+                    console.log("Saldo tidak mencukupi");
+                    return;
+                }
+                this.balance -= amount;
+                this.transactions.push({
+                    type: "withdrawal",amount,
+                    date: new Date().toISOString()
+                });
+                console.log(`Penarikan berhasil. Saldo baru: ${this.balance}`);
+            }
+
+            getBalance() {
+                return this.balance;
+            }
+
+            // Bonus: Method untuk melihat riwayat transaksi
+            getTransactionHistory() {
+                return this.transactions;
+            }
+        }
+
+        const myAccount = new BankAccount("123456789", 1000);
+
+        myAccount.deposit(500);  // Deposit berhasil. Saldo baru: 1500
+        myAccount.withdraw(200); // Penarikan berhasil. Saldo baru: 1300
+        myAccount.withdraw(2000); // Saldo tidak mencukupi
+
+        console.log(myAccount.getBalance()); // 1300
+        console.log(myAccount.getTransactionHistory());
+        /* Output:
+        [
+          { type: 'deposit', amount: 500, date: '2023-10-25T...' },
+          { type: 'withdrawal', amount: 200, date: '2023-10-25T...' }
+        ]
+        */
+
+    </script>
+</body>
+
+</html>

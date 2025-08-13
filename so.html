@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Praktik OOP 1</title>
+</head>
+
+<body>
+    <script>
+        class mediaSocialProfil {
+            constructor(username) {
+                this.username = username;
+                this.post = [];
+                this.followers = [];
+                this.following = [];
+            }
+            addPost(content) {
+                this.post.push(content);
+                return this.post
+            }
+            deletePost(index) {
+                this.post.splice(index, 1)
+            }
+            follow(username) {
+                this.following.push(username);
+
+            }
+            addFollowers(username) {
+                this.followers.push(username);
+                return this.followers
+            }
+
+            getPostCount() {
+                return this.post.length;
+            }
+            getFollowerCount() {
+                return this.followers.length
+
+            }
+        }
+
+        const profil = new mediaSocialProfil("wulan");
+        profil.addPost("Hi")
+        profil.addPost("Apa kabar!")
+        profil.addPost("Sampai jumpa")
+        profil.deletePost(0)
+        profil.addFollowers("Zula")
+        profil.addFollowers("Nike")
+        console.log(profil.post)
+        console.log(profil.getFollowerCount())
+        console.log(profil.followers)
+        console.log(profil.getPostCount())
+    </script>
+</body>
+
+</html>

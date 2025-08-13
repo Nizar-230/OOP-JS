@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Playlist OOP</title>
+</head>
+<body>
+    <script>
+        class Playlist {
+            constructor(playlist) {
+                this.playlist = playlist;
+                this.songs = [];
+            }
+
+            addSong(title, artist, duration) {
+                this.songs.push({ title, artist, duration });
+            }
+
+            removeSong(title) {
+                this.songs = this.songs.filter(song => song.title !== title);
+            }
+
+            getTotalDuration() {
+                return this.songs.reduce((total, song) => total + song.duration, 0);
+            }
+
+            shuffle() {
+                for (let i = this.songs.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [this.songs[i], this.songs[j]] = [this.songs[j], this.songs[i]];
+                }
+            }
+
+            getSongsByArtist(artist) {
+                return this.songs.filter(song => song.artist.toLowerCase() === artist.toLowerCase());
+            }
+
+            getPlayListInfo() {
+                return {
+                    nama: this.playlist,
+                    jumlah: this.songs.length,
+                    totalDurasi: this.getTotalDuration()
+                };
+            }
+        }
+
+        // =================== PENGGUNAAN ===================
+        const playlist = new Playlist("Coding Mix");
+
+        playlist.addSong("JavaScript", "Dev Singer", 100);
+        playlist.addSong("Python", "Still Bilder", 130);
+        playlist.addSong("Golang", "Jovatan", 400);
+        playlist.addSong("Rust", "MexMask", 160);
+
+        // Coba cari lagu dari artist Jovatan
+        const hasil = playlist.getSongsByArtist("Jovatan");
+        console.log("Lagu dari Jovatan:", hasil);
+
+        // Tambahan info playlist
+        console.log("Info playlist:", playlist.getPlayListInfo());
+    </script>
+</body>
+</html>

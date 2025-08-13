@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        class ShoppingList {
+            constructor() {
+                this.items =[];
+            }
+
+            addItems(name, quantity) {
+                let plus = this.items.push({name, quantity, completed : false})
+                return plus
+            }
+
+            buyItem(index) {
+                if (this.items[index]) {
+                    this.items[index].completed = true
+                }
+            }
+
+            getUnBoughtItems(){
+                let gest = this.items.filter(item => !item.completed)
+                return gest
+            }
+
+            getBoughtItems() {
+                 let refresh = this.items.filter(item => item.completed)
+                 return refresh
+            }
+        }
+
+        const belanja = new ShoppingList();
+        belanja.addItems("Beras", 2);
+        belanja.addItems("Minyak", 1);
+
+        belanja.buyItem(0);
+        console.log(belanja.getBoughtItems())
+        console.log(belanja.getUnBoughtItems())
+    </script>
+</body>
+</html>

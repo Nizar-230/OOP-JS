@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        class InventorySystem {
+            constructor() {
+                this.item = [];
+            }
+
+            addItem(id, name, quantity, price) {
+                let add = this.item.push({ id, name, quantity, price });
+                return add
+            }
+
+            removeItem(id) {
+                let remov = this.item.filter(item => item.id !== id);
+                return remov
+            }
+
+            updateQuantity(id, newQuantity) {
+                const update = this.item.find(id => item.id === id);
+                if (update) {
+                    item.quantity = newQuantity;
+                } else {
+                    console.log("Produk yang anda cari tidak ada")
+                }
+            }
+
+            findItem(id) {
+                let search = this.item.find(id => item.id === id);
+                return search
+            }
+
+            getTotalInventory() {
+                if (this.item.length == 0) {
+                    return 0
+                }
+
+                let hitung = this.item.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+                let total = hitung + this.item.length;
+                return total
+            }
+
+            getLowStockItems(threshold) {
+                let lowStock = this.item.filter(item => item.quantity < threshold);
+                return lowStock;
+            }
+        }
+
+        const inventory = new InventorySystem();
+        inventory.addItem(1, "Laptop", 5, 800);
+        inventory.addItem(2, "Mouse", 50, 20);
+        inventory.addItem(3, "Keyboard", 30, 50);
+        console.log(inventory.item)
+        console.log(inventory.getTotalInventory())
+        console.log(inventory.getLowStockItems(35))
+
+    </script>
+</body>
+
+</html>

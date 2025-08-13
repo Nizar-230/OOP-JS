@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-idth, initial-scale=1.0">
+    <title>Praktik OOP 2</title>
+</head>
+
+<body>
+    <script>
+        class MovieCollection {
+            constructor(name) {
+                this.name = name;
+                this.movies = [];
+            }
+
+            addMovie(title, year, rating) {
+                this.movies.push({ title, year, rating });
+            }
+
+            removeMovies(title) {
+                this.movies = this.movies.filter(movie => movie.title !== title)
+            }
+
+            getAverageRating() {
+                if (this.movies.length === 0) {
+                    return 0
+                }
+                const sum = this.movies.reduce((total, movie) => total + movie.rating, 0);
+                const total = sum / this.movies.length;
+                return total
+            }
+
+            getMoviesByYear(year) {
+                const inspect = this.movies.filter(search => search.year == year);
+                return inspect
+            }
+
+            getTopRatedMovie() {
+                if (this.movies.length === 0) {
+                    return null;
+                }
+
+                const rated = this.movies.sort((a, b) => b.rating - a.rating);
+                return rated[0]
+            }
+        }
+
+        const myCollection = new MovieCollection("Film favorit");
+        myCollection.addMovie("inception", 2010, 8.8);
+        myCollection.addMovie("The Dark Knight", 2008, 9.1);
+        myCollection.addMovie("insterstella", 2014, 8.6);
+        myCollection.addMovie("Red dead Redeamtions", 2015, 9.3);
+        console.log(myCollection.getAverageRating())
+        console.log(myCollection.getTopRatedMovie())
+        console.log(myCollection.movies)
+    </script>
+</body>
+
+</html>
